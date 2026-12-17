@@ -1,0 +1,288 @@
+{
+  "benchmark": "CIS AWS Foundations Benchmark v3.0",
+  "generated_at": "2026-12-17 11:40:59 UTC",
+  "iam_dir": "samples/iam_policies",
+  "tf_dir": "samples/terraform",
+  "global_score": 48,
+  "global_grade": "F",
+  "module_scores": {
+    "IAM Policy Auditor": 47,
+    "Terraform IaC Scanner": 50
+  },
+  "summary": {
+    "assets_audited": 5,
+    "vulnerable_assets": 3,
+    "hardened_assets": 2,
+    "total_findings": 20,
+    "severity_counts": {
+      "CRITICAL": 11,
+      "HIGH": 5,
+      "MEDIUM": 4,
+      "LOW": 0
+    },
+    "cis_control_counts": {
+      "CIS-1.10-MFA": 3,
+      "CIS-PRIVESC": 2,
+      "CIS-1.16-SVC": 2,
+      "CIS-EXFIL": 2,
+      "CIS-2.1.4": 2,
+      "CIS-5.2": 2,
+      "CIS-5.3": 2,
+      "CIS-2.3.1": 2,
+      "CIS-1.16": 1,
+      "CIS-2.1.1": 1,
+      "CIS-3.1": 1
+    },
+    "cis_section_counts": {
+      "1. Identity & Access Management": 10,
+      "2. Storage & Databases": 5,
+      "5. Networking": 4,
+      "3. Logging": 1
+    },
+    "ci_gate_passed": false
+  },
+  "asset_scores": [
+    {
+      "asset": "ci_deploy_privesc.json",
+      "module": "IAM Policy Auditor",
+      "findings_count": 6,
+      "critical_count": 2,
+      "score": 4,
+      "grade": "F"
+    },
+    {
+      "asset": "dev_admin_vulnerable.json",
+      "module": "IAM Policy Auditor",
+      "findings_count": 4,
+      "critical_count": 1,
+      "score": 37,
+      "grade": "F"
+    },
+    {
+      "asset": "lambda_least_privilege_ok.json",
+      "module": "IAM Policy Auditor",
+      "findings_count": 0,
+      "critical_count": 0,
+      "score": 100,
+      "grade": "A"
+    },
+    {
+      "asset": "infra_hardened.tf",
+      "module": "Terraform IaC Scanner",
+      "findings_count": 0,
+      "critical_count": 0,
+      "score": 100,
+      "grade": "A"
+    },
+    {
+      "asset": "infra_vulnerable.tf",
+      "module": "Terraform IaC Scanner",
+      "findings_count": 10,
+      "critical_count": 8,
+      "score": 0,
+      "grade": "F"
+    }
+  ],
+  "findings": [
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-PRIVESC",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Vector de escalada de privilegios IAM/STS sin restricciones",
+      "severity": "CRITICAL",
+      "target": "ci_deploy_privesc.json::PipelinePrivilegeEscalation",
+      "evidence": "Actions=['iam:PassRole', 'iam:CreatePolicyVersion', 'iam:AttachUserPolicy'] en Resource='*' sin bloque Condition",
+      "remediation": "Limitar el ARN de roles/políticas permitidos, añadir condiciones como iam:PassedToService o aws:PrincipalOrgID y usar Permissions Boundaries."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-1.10-MFA",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Acciones sensibles de IAM/Facturación permitidas sin MFA",
+      "severity": "MEDIUM",
+      "target": "ci_deploy_privesc.json::PipelinePrivilegeEscalation",
+      "evidence": "Actions=['iam:PassRole', 'iam:CreatePolicyVersion', 'iam:AttachUserPolicy'] sin Condition aws:MultiFactorAuthPresent=true",
+      "remediation": "Agregar Condition {'Bool': {'aws:MultiFactorAuthPresent': 'true'}} para proteger operaciones administrativas y de facturación."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-PRIVESC",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Vector de escalada de privilegios IAM/STS sin restricciones",
+      "severity": "CRITICAL",
+      "target": "ci_deploy_privesc.json::UnrestrictedCrossAccountAssumeRole",
+      "evidence": "Actions=['sts:AssumeRole'] en Resource='*' sin bloque Condition",
+      "remediation": "Limitar el ARN de roles/políticas permitidos, añadir condiciones como iam:PassedToService o aws:PrincipalOrgID y usar Permissions Boundaries."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-1.16-SVC",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Acciones comodín de servicio sobre todos los recursos ('*')",
+      "severity": "HIGH",
+      "target": "ci_deploy_privesc.json::WildcardIamManagement",
+      "evidence": "Actions=['iam:*'] sobre Resource='*'",
+      "remediation": "Restringir las acciones a los verbos estrictamente necesarios (ej. s3:GetObject) y limitar el campo Resource al ARN exacto."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-1.10-MFA",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Acciones sensibles de IAM/Facturación permitidas sin MFA",
+      "severity": "MEDIUM",
+      "target": "ci_deploy_privesc.json::WildcardIamManagement",
+      "evidence": "Actions=['iam:*'] sin Condition aws:MultiFactorAuthPresent=true",
+      "remediation": "Agregar Condition {'Bool': {'aws:MultiFactorAuthPresent': 'true'}} para proteger operaciones administrativas y de facturación."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-EXFIL",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Lectura o descifrado masivo de secretos/claves sobre Resource '*'",
+      "severity": "HIGH",
+      "target": "ci_deploy_privesc.json::UnscopedSecretsManagerRead",
+      "evidence": "Actions=['secretsmanager:GetSecretValue'] con acceso global Resource='*'",
+      "remediation": "Acotar Resource al ARN específico de la clave KMS o del secreto en Secrets Manager y restringir con condiciones como kms:ViaService."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-1.16",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Privilegios administrativos totales (Action '*' en Resource '*')",
+      "severity": "CRITICAL",
+      "target": "dev_admin_vulnerable.json::AllowFullAdminDevAccess",
+      "evidence": "Effect=Allow, Action=['*'], Resource=['*']",
+      "remediation": "Aplicar principio de menor privilegio (Least Privilege): reemplazar '*' por acciones específicas del servicio y ARNs acotados."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-1.10-MFA",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Acciones sensibles de IAM/Facturación permitidas sin MFA",
+      "severity": "MEDIUM",
+      "target": "dev_admin_vulnerable.json::AllowFullAdminDevAccess",
+      "evidence": "Actions=['*'] sin Condition aws:MultiFactorAuthPresent=true",
+      "remediation": "Agregar Condition {'Bool': {'aws:MultiFactorAuthPresent': 'true'}} para proteger operaciones administrativas y de facturación."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-1.16-SVC",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Acciones comodín de servicio sobre todos los recursos ('*')",
+      "severity": "HIGH",
+      "target": "dev_admin_vulnerable.json::WildcardStorageAndCompute",
+      "evidence": "Actions=['s3:*', 'ec2:*'] sobre Resource='*'",
+      "remediation": "Restringir las acciones a los verbos estrictamente necesarios (ej. s3:GetObject) y limitar el campo Resource al ARN exacto."
+    },
+    {
+      "module": "IAM Policy Auditor",
+      "cis_control": "CIS-EXFIL",
+      "cis_section": "1. Identity & Access Management",
+      "title": "Lectura o descifrado masivo de secretos/claves sobre Resource '*'",
+      "severity": "HIGH",
+      "target": "dev_admin_vulnerable.json::BroadKmsAndSecretsRead",
+      "evidence": "Actions=['kms:Decrypt', 'secretsmanager:GetSecretValue'] con acceso global Resource='*'",
+      "remediation": "Acotar Resource al ARN específico de la clave KMS o del secreto en Secrets Manager y restringir con condiciones como kms:ViaService."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-2.1.4",
+      "cis_section": "2. Storage & Databases",
+      "title": "Bucket S3 configurado con ACL público",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_s3_bucket.extractos_publicos",
+      "evidence": "acl = 'public-read' expone objetos a lectura/escritura pública",
+      "remediation": "Eliminar el ACL público (usar 'private' o deshabilitar ACLs con BucketOwnerEnforced) y bloquear acceso público a nivel de bucket."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-2.1.4",
+      "cis_section": "2. Storage & Databases",
+      "title": "Bloqueo de acceso público S3 incompleto o deshabilitado",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_s3_bucket_public_access_block.extractos_publicos_pab",
+      "evidence": "Parámetros no activos (= false/omitidos): block_public_acls, block_public_policy, ignore_public_acls, restrict_public_buckets",
+      "remediation": "Establecer en true los cuatro controles de aws_s3_bucket_public_access_block para prevenir fugas de datos."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-2.1.1",
+      "cis_section": "2. Storage & Databases",
+      "title": "Bucket S3 sin cifrado en reposo explícito (SSE-KMS / AES256)",
+      "severity": "HIGH",
+      "target": "infra_vulnerable.tf::aws_s3_bucket.extractos_publicos",
+      "evidence": "Falta recurso aws_s3_bucket_server_side_encryption_configuration",
+      "remediation": "Declarar aws_s3_bucket_server_side_encryption_configuration con sse_algorithm = 'aws:kms' y bucket_key_enabled = true."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-5.2",
+      "cis_section": "5. Networking",
+      "title": "Security Group expone puertos sensibles (22/SSH) a 0.0.0.0/0",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_security_group.core_bancario_sg[ingress#1]",
+      "evidence": "ingress cidr_blocks=['0.0.0.0/0'] en puertos 22/SSH",
+      "remediation": "Restringir cidr_blocks a subredes privadas internas (RFC 1918) o reemplazar acceso SSH/RDP por AWS Systems Manager Session Manager."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-5.3",
+      "cis_section": "5. Networking",
+      "title": "Security Group expone puertos sensibles (3389/RDP) a 0.0.0.0/0",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_security_group.core_bancario_sg[ingress#2]",
+      "evidence": "ingress cidr_blocks=['0.0.0.0/0'] en puertos 3389/RDP",
+      "remediation": "Restringir cidr_blocks a subredes privadas internas (RFC 1918) o reemplazar acceso SSH/RDP por AWS Systems Manager Session Manager."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-5.2",
+      "cis_section": "5. Networking",
+      "title": "Security Group expone puertos sensibles (5432/PostgreSQL) a 0.0.0.0/0",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_security_group.core_bancario_sg[ingress#3]",
+      "evidence": "ingress cidr_blocks=['0.0.0.0/0'] en puertos 5432/PostgreSQL",
+      "remediation": "Restringir cidr_blocks a subredes privadas internas (RFC 1918) o reemplazar acceso SSH/RDP por AWS Systems Manager Session Manager."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-5.3",
+      "cis_section": "5. Networking",
+      "title": "Security Group expone puertos sensibles (6379/Redis) a IPv6 ::/0",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_security_group.core_bancario_sg[ingress#4]",
+      "evidence": "ingress ipv6_cidr_blocks=['::/0'] en puertos 6379/Redis",
+      "remediation": "Eliminar '::/0' de ipv6_cidr_blocks y limitar la conectividad de red únicamente a Security Groups o CIDRs corporativos autorizados."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-2.3.1",
+      "cis_section": "2. Storage & Databases",
+      "title": "Instancia RDS expuesta públicamente a Internet",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_db_instance.rds_core_transacciones",
+      "evidence": "publicly_accessible = true en aws_db_instance",
+      "remediation": "Configurar publicly_accessible = false y desplegar la base de datos únicamente en subredes privadas sin ruta directa a Internet Gateway."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-2.3.1",
+      "cis_section": "2. Storage & Databases",
+      "title": "Instancia RDS sin cifrado de almacenamiento en reposo",
+      "severity": "CRITICAL",
+      "target": "infra_vulnerable.tf::aws_db_instance.rds_core_transacciones",
+      "evidence": "storage_encrypted = false (u omitido) en aws_db_instance",
+      "remediation": "Activar storage_encrypted = true y asociar una clave KMS administrada por el cliente (kms_key_id) para proteger datos bancarios."
+    },
+    {
+      "module": "Terraform IaC Scanner",
+      "cis_control": "CIS-3.1",
+      "cis_section": "3. Logging",
+      "title": "CloudTrail sin validación criptográfica de integridad de logs",
+      "severity": "MEDIUM",
+      "target": "infra_vulnerable.tf::aws_cloudtrail.trazabilidad_cuenta",
+      "evidence": "enable_log_file_validation = false (u omitido)",
+      "remediation": "Configurar enable_log_file_validation = true para detectar alteraciones o borrado indebido de registros de auditoría en S3."
+    }
+  ]
+}

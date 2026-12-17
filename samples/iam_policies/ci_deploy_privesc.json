@@ -1,0 +1,35 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PipelinePrivilegeEscalation",
+      "Effect": "Allow",
+      "Action": [
+        "iam:PassRole",
+        "iam:CreatePolicyVersion",
+        "iam:AttachUserPolicy"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "UnrestrictedCrossAccountAssumeRole",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "*"
+    },
+    {
+      "Sid": "WildcardIamManagement",
+      "Effect": "Allow",
+      "Action": "iam:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "UnscopedSecretsManagerRead",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:GetSecretValue"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
